@@ -78,6 +78,11 @@ public class WarpLocation extends NamedMinecraftLocation {
         return permissionString;
     }
 
+    /**
+     * Whether the player may teleport to this warp. Warps without a permission string are open to everyone.
+     * Otherwise, the player needs the warp's {@code warp.tp_named.<permissionString>} node, or op level 4 when the
+     * permissions API is disabled.
+     */
     public boolean hasPermission(ServerPlayer player) {
         return permissionString == null || ECPerms.check(
             player.createCommandSourceStack(),

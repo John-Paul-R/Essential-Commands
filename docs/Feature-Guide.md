@@ -65,10 +65,12 @@ Warps are server-wide teleport locations accessible to all players with permissi
 
 | Feature | Commands | Permissions |
 |---------|----------|------------|
-| Create a warp | `/warp set <n>` | `essentialcommands.warp.set` |
-| Teleport to warp | `/warp tp <n>` | `essentialcommands.warp.tp` or<br>`essentialcommands.warp.tp_named.<warp_name>` |
+| Create a warp | `/warp set <n> [requires_permission]` | `essentialcommands.warp.set` |
+| Teleport to warp | `/warp tp <n>` | `essentialcommands.warp.tp`, plus<br>`essentialcommands.warp.tp_named.<warp_name>` for restricted warps |
 | List available warps | `/warp list` | `essentialcommands.warp.tp` |
 | Delete a warp | `/warp delete <n>` | `essentialcommands.warp.delete` |
+
+Warps created with `requires_permission` set to `true` are restricted: they are hidden from players who lack `essentialcommands.warp.tp_named.<warp_name>`. Without a permissions mod (`use_permissions_api=false`), restricted warps are op-only (level 4).
 
 **Related Config Options:**
 - `enable_warp` - Enables/disables warp functionality - Default: `true`
