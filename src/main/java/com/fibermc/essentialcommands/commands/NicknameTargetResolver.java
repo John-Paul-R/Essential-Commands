@@ -16,7 +16,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
@@ -30,7 +33,7 @@ public final class NicknameTargetResolver {
 
     public static RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targetPlayerArgument() {
         return Commands.argument("target_player", EntityArgument.player())
-            .suggests(NicknameTargetResolver::suggestPlayers);
+            .suggests(SuggestionProviders.serverOnly(NicknameTargetResolver::suggestPlayers));
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targetPlayerArgumentNonGreedy() {
@@ -38,7 +41,8 @@ public final class NicknameTargetResolver {
     }
 
     private static CompletableFuture<Suggestions> suggestPlayers(
-        CommandContext<CommandSourceStack> context,
+        MinecraftServer server,
+        CommandContext<? extends SuggestionContext> context,
         SuggestionsBuilder builder
     ) throws CommandSyntaxException {
         if (CONFIG.NICKNAMES_AS_COMMAND_ARG != NicknameCommandArgMode.Never) {

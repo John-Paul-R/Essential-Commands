@@ -54,7 +54,7 @@ public class ClearPlayerDataCommand implements Command<CommandSourceStack> {
             return 0;
         }
 
-        server.getPlayerList().removeAll();
+        server.getPlayerList().removeAllForShutdown();
 
         try {
             var playerDataDirPath = PlayerDataFactory.getPlayerDataDirectoryPath(server);

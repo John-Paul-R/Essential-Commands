@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.commands;
 
+import com.fibermc.essentialcommands.EssentialCommandRegistry;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -22,7 +24,7 @@ public final class CommandUtil {
     }
 
     public static String getCommandString(CommandSourceStack source, CommandNode<CommandSourceStack> commandNode) {
-        CommandDispatcher<CommandSourceStack> dispatcher = source.getServer().getCommands().getDispatcher();
+        CommandDispatcher<CommandSourceStack> dispatcher = EssentialCommandRegistry.getDispatcher();
 
         return "/" + TextUtil.joinStrings(
             dispatcher.getPath(commandNode),

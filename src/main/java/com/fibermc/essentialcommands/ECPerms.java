@@ -14,6 +14,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 
 public final class ECPerms {
@@ -125,27 +128,32 @@ public final class ECPerms {
     }
 
     public static @NotNull Predicate<CommandSourceStack> require(@NotNull Identifier permission, int defaultRequireLevel) {
-        return player -> check(player, permission, defaultRequireLevel);
+        return PermissionPredicates.custom(context -> check(context, permission, defaultRequireLevel), false);
     }
 
     public static @NotNull Predicate<CommandSourceStack> requireAny(@NotNull Identifier[] permissions, int defaultRequireLevel) {
-        return player -> checkAny(player, permissions, defaultRequireLevel);
+        return PermissionPredicates.custom(context -> Arrays.stream(permissions)
+            .anyMatch(permission -> check(context, permission, defaultRequireLevel)), false);
     }
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission, int defaultRequireLevel) {
+        return check(source.getPermissionContext(), permission, defaultRequireLevel);
+    }
+
+    private static boolean check(@NotNull PermissionContext context, @NotNull Identifier permission, int defaultRequireLevel) {
         if (CONFIG.USE_PERMISSIONS_API) {
             try {
                 // TODO: In the future, config option for granting ops all perms.
                 if (defaultRequireLevel > 4) {
-                    return source.checkPermission(permission, false);
+                    return context.checkPermission(permission, false);
                 }
-                return source.checkPermission(permission, PermissionLevel.byId(Math.max(2, defaultRequireLevel)));
+                return context.checkPermission(permission, PermissionLevel.byId(Math.max(2, defaultRequireLevel)));
             } catch (Exception e) {
                 EssentialCommands.LOGGER.error(e);
                 return false;
             }
         } else {
-            return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(defaultRequireLevel)));
+            return context.permissionLevel().isEqualOrHigherThan(PermissionLevel.byId(defaultRequireLevel));
         }
     }
 

@@ -10,6 +10,7 @@ import java.util.Optional;
 import com.fibermc.essentialcommands.EssentialCommands;
 import com.fibermc.essentialcommands.access.ServerPlayerEntityAccess;
 import com.fibermc.essentialcommands.commands.CommandUtil;
+import com.fibermc.essentialcommands.commands.suggestions.ListSuggestion;
 import com.fibermc.essentialcommands.text.ECText;
 import com.fibermc.essentialcommands.types.AllowTeleportRequests;
 import com.fibermc.essentialcommands.types.IStyleProvider;
@@ -23,7 +24,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -59,14 +61,14 @@ public class PlayerProfile extends SavedData implements IServerPlayerEntityData,
         new SimpleEntry<>(
             StorageKey.PRINT_TELEPORT_COORDINATES,
             new ProfileOption<>(
-                BoolArgumentType.bool(),
+                BooleanArgument.bool(),
                 false,
                 (context, name, profile) -> profile.profileOptions.printTeleportCoordinates = Optional.of(BoolArgumentType.getBool(context, name)),
                 (profile) -> profile.profileOptions.printTeleportCoordinates)),
         new SimpleEntry<>(
             StorageKey.ALLOW_TELEPORT_REQUESTS,
             new ProfileOption<>(
-                StringArgumentType.word(),
+                StringArgument.word(),
                 AllowTeleportRequests.ON.getId(),
                 (context, name, profile) -> {
                     var id = StringArgumentType.getString(context, name);
@@ -78,27 +80,25 @@ public class PlayerProfile extends SavedData implements IServerPlayerEntityData,
                     profile.profileOptions.allowTeleportRequests = value;
                 },
                 (profile) -> profile.profileOptions.allowTeleportRequests.map(AllowTeleportRequests::getId),
-                (context, builder) -> SharedSuggestionProvider.suggest(
-                    Arrays.stream(AllowTeleportRequests.values()).map(AllowTeleportRequests::getId),
-                    builder))),
+                ListSuggestion.of(() -> Arrays.stream(AllowTeleportRequests.values()).map(AllowTeleportRequests::getId).toList()))),
         new SimpleEntry<>(
             StorageKey.FORMATTING_DEAULT,
             new ProfileOption<>(
-                StringArgumentType.greedyString(),
+                StringArgument.greedyString(),
                 null,
                 (context, name, profile) -> profile.profileOptions.formattingDefault = Optional.ofNullable(ConfigUtil.parseStyle(StringArgumentType.getString(context, name))),
                 (profile) -> profile.profileOptions.formattingDefault.map(ConfigUtil::serializeStyle))),
         new SimpleEntry<>(
             StorageKey.FORMATTING_ACCENT,
             new ProfileOption<>(
-                StringArgumentType.greedyString(),
+                StringArgument.greedyString(),
                 null,
                 (context, name, profile) -> profile.profileOptions.formattingAccent = Optional.ofNullable(ConfigUtil.parseStyle(StringArgumentType.getString(context, name))),
                 (profile) -> profile.profileOptions.formattingAccent.map(ConfigUtil::serializeStyle)))
 //        new SimpleEntry<>(
 //            StorageKey.FORMATTING_ERROR,
 //            new ProfileOption<>(
-//                StringArgumentType.greedyString(),
+//                StringArgument.greedyString(),
 //                null,
 //                (context, name, profile) -> profile.profileOptions.formattingError = ConfigUtil.parseStyle(StringArgumentType.getString(context, name)),
 //                (profile) -> ConfigUtil.serializeStyle(profile.profileOptions.formattingError)))
