@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -79,13 +80,23 @@ public class WarpLocation extends NamedMinecraftLocation {
     }
 
     /**
-     * Whether the player may teleport to this warp. Warps without a permission string are open to everyone.
-     * Otherwise, the player needs the warp's {@code warp.tp_named.<permissionString>} node, or op level 4 when the
-     * permissions API is disabled.
+     * The node that grants access to this warp: {@code warp.tp_named.<permissionString>}, with the permission string
+     * normalized by {@link ECPerms#normalizeForNode}.
+     *
+     * @return empty if the warp is unrestricted
+     */
+    public Optional<Identifier> getPermissionNode() {
+        return Optional.ofNullable(permissionString)
+            .map(str -> ECPerms.Registry.warp_tp_named.withSuffix("." + ECPerms.normalizeForNode(str)));
+    }
+
+    /**
+     * Whether the player may teleport to this warp. Unrestricted warps are open to everyone. Otherwise, the player
+     * needs the node from {@link #getPermissionNode()}, or op level 4 when the permissions API is disabled.
      */
     public boolean hasPermission(ServerPlayer player) {
-        return permissionString == null || ECPerms.check(
-            player.createCommandSourceStack(),
-            ECPerms.Registry.warp_tp_named.withSuffix("." + permissionString));
+        return getPermissionNode()
+            .map(node -> ECPerms.check(player.createCommandSourceStack(), node))
+            .orElse(true);
     }
 }

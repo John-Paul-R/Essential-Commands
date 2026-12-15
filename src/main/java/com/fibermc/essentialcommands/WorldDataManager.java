@@ -4,10 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -62,6 +64,7 @@ public class WorldDataManager extends SavedData {
                 var tag = NbtIo.readCompressed(worldDataFile.toPath(), NbtAccounter.unlimitedHeap());
                 // `data` was the main obj key in old mc PersistentState schema
                 this.data = WorldData.fromNbt(tag.getCompound("data").orElse(tag));
+                logWarpNameIssues(this.data.warps());
                 warpsLoadEvent.invoker().accept(this.data.warps());
             } else {
                 this.setDirty();
@@ -96,13 +99,36 @@ public class WorldDataManager extends SavedData {
         EssentialCommands.log(Level.INFO, "world_data.dat saved.");
     }
 
+    private static void logWarpNameIssues(WarpStorage warps) {
+        var namesByNormalized = new TreeMap<String, List<String>>();
+        for (WarpLocation warp : warps.values()) {
+            namesByNormalized
+                .computeIfAbsent(ECPerms.normalizeForNode(warp.getName()), key -> new ArrayList<>())
+                .add(warp.getName());
+
+            warp.getPermissionNode()
+                .filter(node -> !node.getPath().endsWith("." + warp.getPermissionString()))
+                .ifPresent(node -> EssentialCommands.LOGGER.info(
+                    "Warp '{}' uses the permission node '{}.{}'.",
+                    warp.getName(), node.getNamespace(), node.getPath()));
+        }
+
+        namesByNormalized.values().stream()
+            .filter(names -> names.size() > 1)
+            .forEach(names -> EssentialCommands.LOGGER.warn(
+                "Warps {} have names that are the same in permission nodes. If restricted, they share one node. "
+                    + "Consider deleting and recreating them with distinct names.",
+                names));
+    }
+
     // Command Actions
     public void setWarp(String warpName, MinecraftLocation location, boolean requiresPermission) throws CommandSyntaxException {
-        this.data.warps().putCommand(warpName, new WarpLocation(
+        var warp = new WarpLocation(
             location,
             requiresPermission ? warpName : null,
             warpName
-        ));
+        );
+        this.data.warps().putCommand(warpName, warp);
         this.setDirty();
         this.save();
     }

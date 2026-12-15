@@ -3,6 +3,7 @@ package com.fibermc.essentialcommands.types;
 import java.util.HashMap;
 import java.util.Optional;
 
+import com.fibermc.essentialcommands.ECPerms;
 import com.fibermc.essentialcommands.codec.Codecs;
 import com.fibermc.essentialcommands.commands.CommandUtil;
 import com.fibermc.essentialcommands.text.ECText;
@@ -83,8 +84,15 @@ public class WarpStorage extends HashMap<String, WarpLocation> implements NbtSer
 
     }
 
+    /**
+     * Adds a new warp.
+     *
+     * @throws CommandSyntaxException if an existing warp has the same name after
+     *     {@linkplain ECPerms#normalizeForNode normalization}, as the two could share a permission node
+     */
     public WarpLocation putCommand(String name, WarpLocation location) throws CommandSyntaxException {
-        if (this.get(name) == null) {
+        String normalizedName = ECPerms.normalizeForNode(name);
+        if (this.keySet().stream().map(ECPerms::normalizeForNode).noneMatch(normalizedName::equals)) {
             return super.put(name, location);
         } else {
             throw CommandUtil.createSimpleException(
