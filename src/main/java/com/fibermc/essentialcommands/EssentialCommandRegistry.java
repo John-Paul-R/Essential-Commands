@@ -49,18 +49,11 @@ import static net.minecraft.commands.Commands.literal;
 public final class EssentialCommandRegistry {
     private EssentialCommandRegistry() {}
 
-    private static CommandDispatcher<CommandSourceStack> currentDispatcher;
-
-    public static CommandDispatcher<CommandSourceStack> getDispatcher() {
-        return currentDispatcher;
-    }
-
     public static void register(
         CommandDispatcher<CommandSourceStack> dispatcher,
         CommandBuildContext commandRegistryAccess,
         Commands.CommandSelection registrationEnvironment
     ) {
-        currentDispatcher = dispatcher;
         RootCommandNode<CommandSourceStack> rootNode = dispatcher.getRoot();
 
         LiteralCommandNode<CommandSourceStack> essentialCommandsRootNode;
