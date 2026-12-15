@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
@@ -101,36 +100,25 @@ public class WorldDataManager extends SavedData {
     }
 
     private static void logWarpNameIssues(WarpStorage warps) {
-        var namesByLowerCase = new TreeMap<String, List<String>>();
+        var namesByNormalized = new TreeMap<String, List<String>>();
         for (WarpLocation warp : warps.values()) {
-            namesByLowerCase
-                .computeIfAbsent(warp.getName().toLowerCase(Locale.ROOT), key -> new ArrayList<>())
+            namesByNormalized
+                .computeIfAbsent(ECPerms.normalizeForNode(warp.getName()), key -> new ArrayList<>())
                 .add(warp.getName());
 
-            warnIfNoValidPermissionNode(warp);
             warp.getPermissionNode()
                 .filter(node -> !node.getPath().endsWith("." + warp.getPermissionString()))
                 .ifPresent(node -> EssentialCommands.LOGGER.info(
-                    "Warp '{}' uses the lowercase permission node '{}.{}'.",
+                    "Warp '{}' uses the permission node '{}.{}'.",
                     warp.getName(), node.getNamespace(), node.getPath()));
         }
 
-        namesByLowerCase.values().stream()
+        namesByNormalized.values().stream()
             .filter(names -> names.size() > 1)
             .forEach(names -> EssentialCommands.LOGGER.warn(
-                "Warps {} have names that differ only by case. If restricted, they share one permission node. "
+                "Warps {} have names that are the same in permission nodes. If restricted, they share one node. "
                     + "Consider deleting and recreating them with distinct names.",
                 names));
-    }
-
-    private static void warnIfNoValidPermissionNode(WarpLocation warp) {
-        if (warp.isRestricted() && warp.getPermissionNode().isEmpty()) {
-            EssentialCommands.LOGGER.warn(
-                "Warp '{}' requires permission, but '{}' contains characters that are not allowed in a permission "
-                    + "node (allowed: a-z 0-9 / . _ -). Only level 4 operators can use it. To grant access to "
-                    + "others, recreate it under a different name.",
-                warp.getName(), warp.getPermissionString());
-        }
     }
 
     // Command Actions
@@ -141,7 +129,6 @@ public class WorldDataManager extends SavedData {
             warpName
         );
         this.data.warps().putCommand(warpName, warp);
-        warnIfNoValidPermissionNode(warp);
         this.setDirty();
         this.save();
     }

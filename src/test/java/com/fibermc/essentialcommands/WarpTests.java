@@ -15,7 +15,6 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,19 +41,24 @@ public class WarpTests {
     }
 
     @Test
-    @DisplayName("restricted warp with an unsupported name has no node, but stays restricted")
-    void permissionNode_UnsupportedCharacters_IsEmpty() {
-        var warp = warp("VIP+", true);
-        assertTrue(warp.isRestricted());
-        assertTrue(warp.getPermissionNode().isEmpty());
+    @DisplayName("characters not allowed in permission nodes become underscores")
+    void permissionNode_UnsupportedCharacters_AreReplaced() {
+        assertEquals(
+            Optional.of(ECPerms.of("warp.tp_named.vip_")),
+            warp("VIP+", true).getPermissionNode());
+        assertEquals("a_b__c", ECPerms.normalizeForNode("a b\u00e9:c"));
+    }
+
+    @Test
+    @DisplayName("characters allowed in permission nodes are kept")
+    void normalizeForNode_AllowedCharacters_AreKept() {
+        assertEquals("a-z/0.9_", ECPerms.normalizeForNode("a-z/0.9_"));
     }
 
     @Test
     @DisplayName("unrestricted warp has no node")
     void permissionNode_Unrestricted_IsEmpty() {
-        var warp = warp("Pyramid", false);
-        assertFalse(warp.isRestricted());
-        assertTrue(warp.getPermissionNode().isEmpty());
+        assertTrue(warp("Pyramid", false).getPermissionNode().isEmpty());
     }
 
     @Test
@@ -68,5 +72,15 @@ public class WarpTests {
 
         storage.putCommand("vault2", warp("vault2", false));
         assertEquals(2, storage.size());
+    }
+
+    @Test
+    @DisplayName("putCommand rejects names that normalize to the same node")
+    void putCommand_SameNormalizedName_Throws() throws CommandSyntaxException {
+        var storage = new WarpStorage();
+        storage.putCommand("vip+", warp("vip+", true));
+
+        assertThrows(CommandSyntaxException.class, () -> storage.putCommand("VIP_", warp("VIP_", true)));
+        assertEquals(1, storage.size());
     }
 }

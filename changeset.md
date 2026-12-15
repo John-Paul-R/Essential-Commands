@@ -17,12 +17,15 @@ Fixes:
 - Fix `/warp`, `/warp list` and warp tab completion failing when any restricted
   warp had uppercase letters or other characters not allowed in permission nodes
   in its name (e.g. `Pyramid`).
-    - Per-warp permission nodes are now always lowercase: warp `Pyramid` uses
-      `essentialcommands.warp.tp_named.pyramid`. LuckPerms ignores case, so
+    - Per-warp permission nodes are now always lowercase, with characters not
+      allowed in permission nodes replaced by `_`: warp `Pyramid` uses
+      `essentialcommands.warp.tp_named.pyramid`, and `vip+` uses
+      `essentialcommands.warp.tp_named.vip_`. LuckPerms ignores case, so
       existing LuckPerms grants keep working. **If your permissions mod is
       case-sensitive (e.g. `permission_keys` in Player Roles), change these nodes
       to lowercase, especially any that deny access.**
-    - Restricted warps whose names still don't form a valid node (e.g. `vip+`) are
-      usable only by level 4 operators. A warning is logged at startup and when
-      such a warp is created.
-- `/warp set` now rejects names that differ only by case from an existing warp.
+    - Nodes that contain a replaced character (e.g. `...tp_named.vip+`) must be
+      changed to the new form in any permissions mod, including LuckPerms.
+- `/warp set` now rejects names that would use the same permission node as an
+  existing warp (e.g. `Vault` and `vault`, or `vip+` and `vip_`), whether or not
+  the warps require permission.

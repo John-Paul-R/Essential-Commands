@@ -1,6 +1,5 @@
 package com.fibermc.essentialcommands.types;
 
-import java.util.Locale;
 import java.util.Optional;
 
 import com.fibermc.essentialcommands.ECPerms;
@@ -80,37 +79,24 @@ public class WarpLocation extends NamedMinecraftLocation {
         return permissionString;
     }
 
-    /** Whether players need permission to use this warp. */
-    public boolean isRestricted() {
-        return permissionString != null;
-    }
-
     /**
-     * The node that grants access to this warp: {@code warp.tp_named.<permissionString>}, always lowercase.
+     * The node that grants access to this warp: {@code warp.tp_named.<permissionString>}, with the permission string
+     * normalized by {@link ECPerms#normalizeForNode}.
      *
-     * @return empty if the warp is unrestricted, or if its permission string contains characters that are not
-     *     allowed in a permission node (e.g. {@code +}). Use {@link #isRestricted()} to tell these apart.
+     * @return empty if the warp is unrestricted
      */
     public Optional<Identifier> getPermissionNode() {
-        if (permissionString == null) {
-            return Optional.empty();
-        }
-        String path = ECPerms.Registry.warp_tp_named.getPath() + "." + permissionString.toLowerCase(Locale.ROOT);
-        return Identifier.isValidPath(path) ? Optional.of(ECPerms.of(path)) : Optional.empty();
+        return Optional.ofNullable(permissionString)
+            .map(str -> ECPerms.Registry.warp_tp_named.withSuffix("." + ECPerms.normalizeForNode(str)));
     }
 
     /**
      * Whether the player may teleport to this warp. Unrestricted warps are open to everyone. Otherwise, the player
-     * needs the node from {@link #getPermissionNode()}, or op level 4 when the permissions API is disabled or the
-     * warp has no valid node.
+     * needs the node from {@link #getPermissionNode()}, or op level 4 when the permissions API is disabled.
      */
     public boolean hasPermission(ServerPlayer player) {
-        if (!isRestricted()) {
-            return true;
-        }
-        var source = player.createCommandSourceStack();
         return getPermissionNode()
-            .map(node -> ECPerms.check(source, node))
-            .orElseGet(() -> ECPerms.isSuperAdmin(source));
+            .map(node -> ECPerms.check(player.createCommandSourceStack(), node))
+            .orElse(true);
     }
 }

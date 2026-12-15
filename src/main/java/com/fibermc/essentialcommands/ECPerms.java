@@ -2,6 +2,7 @@ package com.fibermc.essentialcommands;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -118,6 +119,16 @@ public final class ECPerms {
 
     public static Identifier of(String name) {
         return Identifier.fromNamespaceAndPath("essentialcommands", name);
+    }
+
+    /**
+     * Converts a user-provided name (e.g. a warp name) to a form that is valid in a permission node: lowercase, with
+     * each character other than {@code a-z 0-9 / . _ -} replaced by {@code _}.
+     *
+     * <p>Different names can normalize to the same result (e.g. {@code VIP+} and {@code vip_}).
+     */
+    public static String normalizeForNode(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
     }
 
     public static boolean isSuperAdmin(CommandSourceStack source) {
