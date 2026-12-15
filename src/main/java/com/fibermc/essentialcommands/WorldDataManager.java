@@ -4,10 +4,13 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -62,6 +65,7 @@ public class WorldDataManager extends SavedData {
                 var tag = NbtIo.readCompressed(worldDataFile.toPath(), NbtAccounter.unlimitedHeap());
                 // `data` was the main obj key in old mc PersistentState schema
                 this.data = WorldData.fromNbt(tag.getCompound("data").orElse(tag));
+                logWarpNameIssues(this.data.warps());
                 warpsLoadEvent.invoker().accept(this.data.warps());
             } else {
                 this.setDirty();
@@ -96,13 +100,48 @@ public class WorldDataManager extends SavedData {
         EssentialCommands.log(Level.INFO, "world_data.dat saved.");
     }
 
+    private static void logWarpNameIssues(WarpStorage warps) {
+        var namesByLowerCase = new TreeMap<String, List<String>>();
+        for (WarpLocation warp : warps.values()) {
+            namesByLowerCase
+                .computeIfAbsent(warp.getName().toLowerCase(Locale.ROOT), key -> new ArrayList<>())
+                .add(warp.getName());
+
+            warnIfNoValidPermissionNode(warp);
+            warp.getPermissionNode()
+                .filter(node -> !node.getPath().endsWith("." + warp.getPermissionString()))
+                .ifPresent(node -> EssentialCommands.LOGGER.info(
+                    "Warp '{}' uses the lowercase permission node '{}.{}'.",
+                    warp.getName(), node.getNamespace(), node.getPath()));
+        }
+
+        namesByLowerCase.values().stream()
+            .filter(names -> names.size() > 1)
+            .forEach(names -> EssentialCommands.LOGGER.warn(
+                "Warps {} have names that differ only by case. If restricted, they share one permission node. "
+                    + "Consider deleting and recreating them with distinct names.",
+                names));
+    }
+
+    private static void warnIfNoValidPermissionNode(WarpLocation warp) {
+        if (warp.isRestricted() && warp.getPermissionNode().isEmpty()) {
+            EssentialCommands.LOGGER.warn(
+                "Warp '{}' requires permission, but '{}' contains characters that are not allowed in a permission "
+                    + "node (allowed: a-z 0-9 / . _ -). Only level 4 operators can use it. To grant access to "
+                    + "others, recreate it under a different name.",
+                warp.getName(), warp.getPermissionString());
+        }
+    }
+
     // Command Actions
     public void setWarp(String warpName, MinecraftLocation location, boolean requiresPermission) throws CommandSyntaxException {
-        this.data.warps().putCommand(warpName, new WarpLocation(
+        var warp = new WarpLocation(
             location,
             requiresPermission ? warpName : null,
             warpName
-        ));
+        );
+        this.data.warps().putCommand(warpName, warp);
+        warnIfNoValidPermissionNode(warp);
         this.setDirty();
         this.save();
     }

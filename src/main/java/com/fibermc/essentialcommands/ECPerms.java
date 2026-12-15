@@ -120,7 +120,7 @@ public final class ECPerms {
         return Identifier.fromNamespaceAndPath("essentialcommands", name);
     }
 
-    private static boolean isSuperAdmin(CommandSourceStack source) {
+    public static boolean isSuperAdmin(CommandSourceStack source) {
         return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS));
     }
 

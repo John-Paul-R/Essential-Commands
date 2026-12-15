@@ -83,8 +83,13 @@ public class WarpStorage extends HashMap<String, WarpLocation> implements NbtSer
 
     }
 
+    /**
+     * Adds a new warp.
+     *
+     * @throws CommandSyntaxException if a warp with the same name, ignoring case, already exists
+     */
     public WarpLocation putCommand(String name, WarpLocation location) throws CommandSyntaxException {
-        if (this.get(name) == null) {
+        if (this.keySet().stream().noneMatch(name::equalsIgnoreCase)) {
             return super.put(name, location);
         } else {
             throw CommandUtil.createSimpleException(

@@ -70,7 +70,7 @@ Warps are server-wide teleport locations accessible to all players with permissi
 | List available warps | `/warp list` | `essentialcommands.warp.tp` |
 | Delete a warp | `/warp delete <n>` | `essentialcommands.warp.delete` |
 
-Warps created with `requires_permission` set to `true` are restricted: they are hidden from players who lack `essentialcommands.warp.tp_named.<warp_name>`. Without a permissions mod (`use_permissions_api=false`), restricted warps are op-only (level 4).
+Warps created with `requires_permission` set to `true` are restricted: they are hidden from players who lack `essentialcommands.warp.tp_named.<warp_name>`. The warp name in the node is always lowercase (warp `Pyramid` uses `essentialcommands.warp.tp_named.pyramid`). Restricted warps whose names contain characters not allowed in permission nodes (e.g. `+`) are op-only (level 4). Without a permissions mod (`use_permissions_api=false`), restricted warps are op-only (level 4).
 
 **Related Config Options:**
 - `enable_warp` - Enables/disables warp functionality - Default: `true`

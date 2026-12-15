@@ -13,3 +13,16 @@ Fixes:
   checked against the player running the command.
     - New config option, `nickname_style_perms_check_target` (default `false`),
       restores the old behavior of checking the target player.
+
+- Fix `/warp`, `/warp list` and warp tab completion failing when any restricted
+  warp had uppercase letters or other characters not allowed in permission nodes
+  in its name (e.g. `Pyramid`).
+    - Per-warp permission nodes are now always lowercase: warp `Pyramid` uses
+      `essentialcommands.warp.tp_named.pyramid`. LuckPerms ignores case, so
+      existing LuckPerms grants keep working. **If your permissions mod is
+      case-sensitive (e.g. `permission_keys` in Player Roles), change these nodes
+      to lowercase, especially any that deny access.**
+    - Restricted warps whose names still don't form a valid node (e.g. `vip+`) are
+      usable only by level 4 operators. A warning is logged at startup and when
+      such a warp is created.
+- `/warp set` now rejects names that differ only by case from an existing warp.
