@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+
 public final class NicknameTextUtil {
     private NicknameTextUtil() {}
 
@@ -16,11 +18,11 @@ public final class NicknameTextUtil {
         public final boolean hover;
         public final boolean click;
 
-        private NickPerms(CommandSourceStack source) {
-            this.color = ECPerms.check(source, ECPerms.Registry.nickname_style_color);
-            this.fancy = ECPerms.check(source, ECPerms.Registry.nickname_style_fancy);
-            this.hover = ECPerms.check(source, ECPerms.Registry.nickname_style_hover);
-            this.click = ECPerms.check(source, ECPerms.Registry.nickname_style_click);
+        private NickPerms(PermissionContext context) {
+            this.color = ECPerms.check(context, ECPerms.Registry.nickname_style_color);
+            this.fancy = ECPerms.check(context, ECPerms.Registry.nickname_style_fancy);
+            this.hover = ECPerms.check(context, ECPerms.Registry.nickname_style_hover);
+            this.click = ECPerms.check(context, ECPerms.Registry.nickname_style_click);
         }
     }
 
@@ -68,6 +70,6 @@ public final class NicknameTextUtil {
     }
 
     public static boolean checkPerms(Component parentText, CommandSourceStack source) {
-        return checkPerms(parentText, new NickPerms(source));
+        return checkPerms(parentText, new NickPerms(source.getPermissionContext()));
     }
 }

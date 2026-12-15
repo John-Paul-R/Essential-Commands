@@ -85,7 +85,7 @@ public class WarpLocation extends NamedMinecraftLocation {
      */
     public boolean hasPermission(ServerPlayer player) {
         return permissionString == null || ECPerms.check(
-            player.createCommandSourceStack(),
+            player.getPermissionContext(),
             ECPerms.Registry.warp_tp_named.withSuffix("." + permissionString));
     }
 }
