@@ -12,8 +12,6 @@ public final class ChatConfirmationPrompt {
     private final ServerPlayer player;
     private final MutableComponent text;
 
-
-
     public ChatConfirmationPrompt(ServerPlayer player,
                                   String confirmCommandStr,
                                   String denyCommandStr,
