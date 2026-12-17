@@ -77,7 +77,7 @@ public class RandomTeleportCommand implements Command<CommandSourceStack> {
             return 0;
         }
 
-        if (CONFIG.RTP_COOLDOWN > 0 && !ECPerms.check(context.getSource(), ECPerms.Registry.bypass_randomteleport_cooldown)) {
+        if (CONFIG.RTP_COOLDOWN > 0 && !ECPerms.check(context.getSource().getPermissionContext(), ECPerms.Registry.bypass_randomteleport_cooldown)) {
             int curServerTickTime = context.getSource().getServer().getTickCount();
             var playerData = PlayerData.access(player);
             var rtpCooldownEndTime = playerData.getTimeUsedRtp() + CONFIG.RTP_COOLDOWN * 20;

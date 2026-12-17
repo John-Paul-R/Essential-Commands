@@ -22,20 +22,20 @@ import org.apache.logging.log4j.Level;
 import org.spongepowered.asm.util.IConsumer;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.ComponentArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import static com.fibermc.essentialcommands.EssentialCommands.*;
 import static net.minecraft.commands.Commands.argument;
@@ -141,38 +141,38 @@ public final class EssentialCommandRegistry {
             homeBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp, 0))
                 .executes(new HomeCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .executes(new HomeCommand()));
 
             homeSetBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_set, 0))
                 .executes(new HomeSetCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .executes(new HomeSetCommand()));
 
             homeTpBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp, 0))
                 .executes(new HomeCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .suggests(HomeCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                     .executes(new HomeCommand()));
 
             homeTpOtherBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
                 .then(CommandUtil.targetPlayerArgument()
-                    .then(argument("home_name", StringArgumentType.word())
+                    .then(argument("home_name", StringArgument.word())
                         .suggests(HomeTeleportOtherCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                         .executes(new HomeTeleportOtherCommand())));
 
             homeTpOfflineBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
-                .then(argument("target_player", StringArgumentType.word())
-                    .then(argument("home_name", StringArgumentType.word())
+                .then(argument("target_player", StringArgument.word())
+                    .then(argument("home_name", StringArgument.word())
                         .executes(new HomeTeleportOtherCommand()::runOfflinePlayer)));
 
             homeDeleteBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_delete, 0))
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .suggests(HomeCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                     .executes(new HomeDeleteCommand()));
 
@@ -185,12 +185,12 @@ public final class EssentialCommandRegistry {
 
             homeListOfflineBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
-                .then(argument("target_player", StringArgumentType.word())
+                .then(argument("target_player", StringArgument.word())
                     .executes(HomeTeleportOtherCommand::runListOffline));
 
             homeOverwriteBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_set, 0))
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                 .executes(new HomeOverwriteCommand()));
 
             LiteralCommandNode<CommandSourceStack> homeNode = homeBuilder
@@ -233,33 +233,33 @@ public final class EssentialCommandRegistry {
 
             warpBuilder
                 .requires(ECPerms.require(ECPerms.Registry.warp_tp, 0))
-                .then(argument("warp_name", StringArgumentType.word())
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpTpCommand()));
 
             warpSetBuilder
                 .requires(ECPerms.require(ECPerms.Registry.warp_set, 4))
-                .then(argument("warp_name", StringArgumentType.word())
+                .then(argument("warp_name", StringArgument.word())
                     .executes(new WarpSetCommand())
-                    .then(argument("requires_permission", BoolArgumentType.bool())
+                    .then(argument("requires_permission", BooleanArgument.bool())
                         .executes(new WarpSetCommand())));
 
             warpTpBuilder
                 .requires(ECPerms.require(ECPerms.Registry.warp_tp, 0))
-                .then(argument("warp_name", StringArgumentType.word())
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpTpCommand()));
 
             warpTpOtherBuilder
                 .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
                 .then(CommandUtil.targetPlayerArgument()
-                    .then(argument("warp_name", StringArgumentType.word())
+                    .then(argument("warp_name", StringArgument.word())
                         .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                         .executes(new WarpTpCommand()::runOther)));
 
             warpDeleteBuilder
                 .requires(ECPerms.require(ECPerms.Registry.warp_delete, 4))
-                .then(argument("warp_name", StringArgumentType.word())
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpDeleteCommand()));
 
@@ -318,17 +318,17 @@ public final class EssentialCommandRegistry {
             Predicate<CommandSourceStack> permissionSelf = ECPerms.require(ECPerms.Registry.nickname_self, 2);
             Predicate<CommandSourceStack> permissionOther = ECPerms.require(ECPerms.Registry.nickname_others, 2);
             nickSetBuilder.requires(permissionSelf)
-                .then(argument("nickname", ComponentArgument.textComponent(commandRegistryAccess))
+                .then(argument("nickname", ComponentArgument.textComponent())
                     .executes(new NicknameSetCommand())
                 ).then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
-                    .then(argument("nickname", ComponentArgument.textComponent(commandRegistryAccess))
+                    .then(argument("nickname", ComponentArgument.textComponent())
                         .executes(new NicknameSetCommand())
-                    ).then(argument("nickname_placeholder_api", StringArgumentType.greedyString())
+                    ).then(argument("nickname_placeholder_api", StringArgument.greedyString())
                         .executes(NicknameSetCommand::runStringToText)
                     )
                 )
-                .then(argument("nickname_placeholder_api", StringArgumentType.greedyString())
+                .then(argument("nickname_placeholder_api", StringArgument.greedyString())
                     .executes(NicknameSetCommand::runStringToText)
                 );
 
@@ -341,7 +341,7 @@ public final class EssentialCommandRegistry {
 
             nickRevealBuilder
                 .requires(ECPerms.require(ECPerms.Registry.nickname_reveal, 2))
-                .then(argument("player_nickname", StringArgumentType.word())
+                .then(argument("player_nickname", StringArgument.word())
                     .suggests(NicknamePlayersSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new RealNameCommand())
                 );
@@ -379,24 +379,24 @@ public final class EssentialCommandRegistry {
             flyBuilder
                 .requires(permissionSelf)
                 .executes(new FlyCommand())
-                .then(argument("flight_enabled", BoolArgumentType.bool())
+                .then(argument("flight_enabled", BooleanArgument.bool())
                     .executes(new FlyCommand()))
                 .then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
-                    .then(argument("flight_enabled", BoolArgumentType.bool())
+                    .then(argument("flight_enabled", BooleanArgument.bool())
                         .executes(new FlyCommand())));
 
             flySpeedBuilder
                 .requires(permissionSelf)
                 .then(Commands.literal("reset")
                     .executes(new FlySpeedCommand()::reset))
-                .then(argument("fly_speed", IntegerArgumentType.integer(0))
+                .then(argument("fly_speed", IntegerArgument.integer(0))
                     .executes(new FlySpeedCommand()))
                 .then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
                     .then(Commands.literal("reset")
                         .executes(new FlySpeedCommand()::reset))
-                    .then(argument("fly_speed", IntegerArgumentType.integer(0))
+                    .then(argument("fly_speed", IntegerArgument.integer(0))
                         .executes(new FlySpeedCommand())));
 
             LiteralCommandNode<CommandSourceStack> flyNode = flyBuilder.build();
@@ -412,7 +412,7 @@ public final class EssentialCommandRegistry {
                     .executes(new InvulnCommand())
                     .then(CommandUtil.targetPlayerArgument()
                         .requires(ECPerms.require(ECPerms.Registry.invuln_others, 2))
-                        .then(argument("invuln_enabled", BoolArgumentType.bool())
+                        .then(argument("invuln_enabled", BooleanArgument.bool())
                             .executes(new InvulnCommand())))
                     .build());
         }
@@ -493,7 +493,7 @@ public final class EssentialCommandRegistry {
 
         registerNode.accept(Commands.literal("lastPos")
             .requires(ECPerms.require(ECPerms.Registry.admin_lastpos, 2))
-                .then(argument("target_player", StringArgumentType.word())
+                .then(argument("target_player", StringArgument.word())
                 .executes((context) -> {
                     var targetPlayerName = StringArgumentType.getString(context, "target_player");
                     ManagerLocator.getInstance()
@@ -590,7 +590,7 @@ public final class EssentialCommandRegistry {
             registerNode.accept(Commands.literal("near")
                 .requires(ECPerms.require(ECPerms.Registry.near_self, 2))
                 .executes(new NearCommand())
-                .then(argument("range", IntegerArgumentType.integer())
+                .then(argument("range", IntegerArgument.integer())
                     .executes(NearCommand::withRange)
                     .then(CommandUtil.targetPlayerArgument()
                         .requires(ECPerms.require(ECPerms.Registry.near_others, 2))
@@ -633,7 +633,7 @@ public final class EssentialCommandRegistry {
                     );
                     return 1;
                 })
-                .then(Commands.argument("config_property", StringArgumentType.word())
+                .then(Commands.argument("config_property", StringArgument.word())
                     .suggests(ListSuggestion.of(BACKING_CONFIG::getPublicFieldNames))
                     .executes(context -> {
                         try {
@@ -653,7 +653,7 @@ public final class EssentialCommandRegistry {
 
         if (true) {
             essentialCommandsRootNode.addChild(Commands.literal("deleteAllPlayerData")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
                 .executes(new ClearPlayerDataCommand())
                 .build()
             );
@@ -661,7 +661,7 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_ESSENTIALSX_CONVERT) {
             essentialCommandsRootNode.addChild(Commands.literal("convertEssentialsXPlayerHomes")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
                 .executes((source) -> {
                     Path mcDir = source.getSource().getServer().getServerDirectory();
                     try {
@@ -678,7 +678,7 @@ public final class EssentialCommandRegistry {
                 }).build()
             );
             essentialCommandsRootNode.addChild(Commands.literal("convertEssentialsXWarps")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
                 .executes((source) -> {
                     Path mcDir = source.getSource().getServer().getServerDirectory();
                     EssentialsConvertor.warpConvert(
