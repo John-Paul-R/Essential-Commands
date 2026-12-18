@@ -98,14 +98,14 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
       - name: 🔨 Build artifacts and Run Tests
         env:
           IS_PIPELINE: true
-        run: gradle clean build
+        run: ./gradlew clean build
 
       - name: 🎯 Prepare mod-only artifact dir
         run: |
@@ -145,28 +145,28 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IS_PIPELINE: true
-        run: gradle publishMavenJavaPublicationToGitHubRepository
+        run: ./gradlew publishMavenJavaPublicationToGitHubRepository
 
       - name: 📤 Publish to Modrinth
         if: inputs.publish_modrinth
         env:
           MODRINTH: ${{ secrets.MODRINTH }}
           IS_PIPELINE: true
-        run: gradle publishModrinth
+        run: ./gradlew publishModrinth
 
       - name: 📤 Publish to CurseForge
         if: inputs.publish_curseforge
         env:
           CURSEFORGE: ${{ secrets.CURSEFORGE }}
           IS_PIPELINE: true
-        run: gradle publishCurseforge
+        run: ./gradlew publishCurseforge
 
       - name: 📤 Create GitHub Release
         if: inputs.publish_github_release
         env:
           GITHUB: ${{ secrets.GITHUB_TOKEN }}
           IS_PIPELINE: true
-        run: gradle publishGitHub
+        run: ./gradlew publishGitHub
 
       - name: 🧨 Cleanup Gradle cache
         run: |
