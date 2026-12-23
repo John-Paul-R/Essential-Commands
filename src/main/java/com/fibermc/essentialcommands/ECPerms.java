@@ -5,14 +5,16 @@ import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import net.minecraft.resources.Identifier;
-
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 
@@ -120,42 +122,46 @@ public final class ECPerms {
         return Identifier.fromNamespaceAndPath("essentialcommands", name);
     }
 
-    private static boolean isSuperAdmin(CommandSourceStack source) {
-        return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS));
+    private static boolean isSuperAdmin(PermissionContext context) {
+        return context.permissionLevel().isEqualOrHigherThan(PermissionLevel.OWNERS);
     }
 
     public static @NotNull Predicate<CommandSourceStack> require(@NotNull Identifier permission, int defaultRequireLevel) {
-        return player -> check(player, permission, defaultRequireLevel);
+        return PermissionPredicates.custom(context -> check(context, permission, defaultRequireLevel), false);
     }
 
     public static @NotNull Predicate<CommandSourceStack> requireAny(@NotNull Identifier[] permissions, int defaultRequireLevel) {
-        return player -> checkAny(player, permissions, defaultRequireLevel);
+        return PermissionPredicates.custom(context -> checkAny(context, permissions, defaultRequireLevel), false);
     }
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission, int defaultRequireLevel) {
+        return check(source.getPermissionContext(), permission, defaultRequireLevel);
+    }
+
+    private static boolean check(@NotNull PermissionContext context, @NotNull Identifier permission, int defaultRequireLevel) {
         if (CONFIG.USE_PERMISSIONS_API) {
             try {
                 // TODO: In the future, config option for granting ops all perms.
                 if (defaultRequireLevel > 4) {
-                    return source.checkPermission(permission, false);
+                    return context.checkPermission(permission, false);
                 }
-                return source.checkPermission(permission, PermissionLevel.byId(Math.max(2, defaultRequireLevel)));
+                return context.checkPermission(permission, PermissionLevel.byId(Math.max(2, defaultRequireLevel)));
             } catch (Exception e) {
                 EssentialCommands.LOGGER.error(e);
                 return false;
             }
         } else {
-            return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(defaultRequireLevel)));
+            return context.permissionLevel().isEqualOrHigherThan(PermissionLevel.byId(defaultRequireLevel));
         }
     }
 
-    public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission) {
+    public static boolean check(@NotNull PermissionContext source, @NotNull Identifier permission) {
         return check(source, permission, 4);
     }
 
-    public static boolean checkAny(@NotNull CommandSourceStack source, @NotNull Identifier[] permissions, int defaultRequireLevel) {
+    public static boolean checkAny(@NotNull PermissionContext context, @NotNull Identifier[] permissions, int defaultRequireLevel) {
         for (Identifier permission : permissions) {
-            if (check(source, permission, defaultRequireLevel)) {
+            if (check(context, permission, defaultRequireLevel)) {
                 return true;
             }
         }
@@ -167,9 +173,9 @@ public final class ECPerms {
         return Integer.parseInt(permissionString.substring(permissionString.lastIndexOf('.') + 1));
     }
 
-    public static int getHighestNumericPermission(@NotNull CommandSourceStack source, @NotNull Identifier[] permissionGroup) {
+    public static int getHighestNumericPermission(@NotNull PermissionContext context, @NotNull Identifier[] permissionGroup) {
         // No effective numeric limits for ops.
-        if (isSuperAdmin(source)) {
+        if (isSuperAdmin(context)) {
             return Integer.MAX_VALUE;
         }
 
@@ -180,7 +186,7 @@ public final class ECPerms {
 
         // If permissions API is disabled, min int value in permission group is used for all non-op players.
         if (!CONFIG.USE_PERMISSIONS_API) {
-            return Arrays.stream(permissionGroup).mapToInt(ECPerms::getNumericValue).min().getAsInt();
+            return Arrays.stream(permissionGroup).mapToInt(ECPerms::getNumericValue).min().orElseThrow();
         }
 
         // If permissions api is enabled, find the highest numeric permission node that the user has & return its
@@ -188,13 +194,13 @@ public final class ECPerms {
         int highestValue;
         if (CONFIG.GRANT_LOWEST_NUMERIC_BY_DEFAULT) {
             // Grant min perm value in group by default, if none are set.
-            highestValue = Arrays.stream(permissionGroup).mapToInt(ECPerms::getNumericValue).min().getAsInt();
+            highestValue = Arrays.stream(permissionGroup).mapToInt(ECPerms::getNumericValue).min().orElseThrow();
         } else {
             // Set value to -1 in the case where the user has no relevant permissions set.
             highestValue = -1;
         }
         for (Identifier permission : permissionGroup) {
-            if (check(source, permission)) {
+            if (check(context, permission)) {
                 highestValue = Math.max(highestValue, getNumericValue(permission));
             }
         }
@@ -210,7 +216,7 @@ public final class ECPerms {
         var list = Arrays.stream(Registry.Group.stateful_player_abilities);
         return player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))
             ? list // TODO: this is hacky
-            : list.filter(permission -> check(player.createCommandSourceStack(), permission));
+            : list.filter(permission -> check(player.getPermissionContext(), permission));
     }
 
     private static String getPermissionString(Identifier permission) {

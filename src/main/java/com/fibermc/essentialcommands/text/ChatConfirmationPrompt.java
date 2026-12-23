@@ -1,12 +1,5 @@
 package com.fibermc.essentialcommands.text;
 
-import com.fibermc.essentialcommands.commands.CommandUtil;
-
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.tree.CommandNode;
-
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -18,20 +11,6 @@ public final class ChatConfirmationPrompt {
 
     private final ServerPlayer player;
     private final MutableComponent text;
-
-    public ChatConfirmationPrompt(CommandContext<CommandSourceStack> context,
-                                  CommandNode<CommandSourceStack> confirmCommand,
-                                  CommandNode<CommandSourceStack> denyCommand,
-                                  MutableComponent confirmText,
-                                  MutableComponent denyText) throws CommandSyntaxException {
-        this(
-            context.getSource().getPlayer(),
-            CommandUtil.getCommandString(context.getSource(), confirmCommand),
-            CommandUtil.getCommandString(context.getSource(), denyCommand),
-            confirmText,
-            denyText
-        );
-    }
 
     public ChatConfirmationPrompt(ServerPlayer player,
                                   String confirmCommandStr,

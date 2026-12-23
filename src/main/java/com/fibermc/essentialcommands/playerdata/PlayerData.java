@@ -230,7 +230,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
     // Homes
     public void addHome(String homeName, MinecraftLocation minecraftLocation) throws CommandSyntaxException {
-        int playerMaxHomes = ECPerms.getHighestNumericPermission(this.player.createCommandSourceStack(), ECPerms.Registry.Group.home_limit_group);
+        int playerMaxHomes = ECPerms.getHighestNumericPermission(this.player.getPermissionContext(), ECPerms.Registry.Group.home_limit_group);
         if (this.homes.size() < playerMaxHomes) {
             homes.putCommand(homeName, minecraftLocation);
             this.setDirty();

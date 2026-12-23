@@ -123,10 +123,8 @@ public class WorldDataManager extends SavedData {
     }
 
     public Stream<WarpLocation> getAccessibleWarps(ServerPlayer player) {
-        var warpsStream = this.data.warps().values().stream();
-        return (EssentialCommands.CONFIG.USE_PERMISSIONS_API
-            ? warpsStream.filter(loc -> loc.hasPermission(player))
-            : warpsStream);
+        return this.data.warps().values().stream()
+            .filter(loc -> loc.hasPermission(player));
     }
 
     public Set<Entry<String, WarpLocation>> getWarpEntries() {
