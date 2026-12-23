@@ -49,7 +49,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
@@ -64,7 +64,7 @@ jobs:
         env:
           IS_PIPELINE: true
           VERSION_SUFFIX: ${{ steps.version_suffix.version_suffix }}
-        run: gradle clean build --stacktrace
+        run: ./gradlew clean build --stacktrace
 
       - name: 🎯 Prepare mod-only artifact dir
         run: |
