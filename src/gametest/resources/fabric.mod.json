@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "essential_commands_gametest",
+  "version": "1.0.0",
+  "name": "Essential Commands Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.fibermc.essentialcommands.gametest.EndExitGameTests"]
+  },
+  "depends": {
+    "essential_commands": "*"
+  }
+}
