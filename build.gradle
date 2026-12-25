@@ -153,6 +153,17 @@ allprojects {
     }
 }
 
+// Runs the tests in src/gametest on a real server as part of `build`
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "essential_commands_gametest"
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
 // Root-project-specific dependencies
 dependencies {
     // JIJ Dependencies (include for packaging)

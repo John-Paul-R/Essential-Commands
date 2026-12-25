@@ -1,4 +1,12 @@
 
+## Essential Commands `v0.43.1` (mc 26.4, 26.4.1)
+
+**Fixes:**
+
+- Fix server crash when a player leaves the End through the credits (#413)
+
+--- --- ---
+
 ## Essential Commands `v0.43.0` (mc 26.4)
 
 Update to Minecraft 26.4 started by by @olamva.
