@@ -5,7 +5,10 @@
   "name": "Essential Commands Game Tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.fibermc.essentialcommands.gametest.EndExitGameTests"]
+    "fabric-gametest": [
+      "com.fibermc.essentialcommands.gametest.EndExitGameTests",
+      "com.fibermc.essentialcommands.gametest.OfflinePlayerGameTests"
+    ]
   },
   "depends": {
     "essential_commands": "*"
