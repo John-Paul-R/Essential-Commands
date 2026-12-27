@@ -4,4 +4,4 @@
 
 **Fixes:**
 
-- Insert Here
+- Fix `/lastPos` always showing (0.0, 0.0, 0.0) (#377)

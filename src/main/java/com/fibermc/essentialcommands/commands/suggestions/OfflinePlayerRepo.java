@@ -12,6 +12,7 @@ import com.mojang.authlib.services.response.NameAndId;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec2;
 
 public class OfflinePlayerRepo {
 
@@ -28,13 +29,27 @@ public class OfflinePlayerRepo {
     }
 
     public ServerPlayer getOfflinePlayer(NameAndId playerProfile) {
+        // Saved data can be minutes old while the player is online
+        var onlinePlayer = server.getPlayerList().getPlayer(playerProfile.id());
+        if (onlinePlayer != null) {
+            return onlinePlayer;
+        }
+
+        var savedPosition = server.getPlayerList()
+            .loadPlayerData(new net.minecraft.server.players.NameAndId(playerProfile.id(), playerProfile.name()))
+            .flatMap(playerNbt -> playerNbt.read(ServerPlayer.SavedPosition.MAP_CODEC))
+            .orElse(ServerPlayer.SavedPosition.EMPTY);
+
         var player = new ServerPlayer(
             server,
-            server.overworld(),
+            savedPosition.dimension().map(server::getLevel).orElseGet(server::overworld),
             new GameProfile(playerProfile.id(), playerProfile.name()),
             ClientInformation.createDefault());
 
-        server.getPlayerList().loadPlayerData(new net.minecraft.server.players.NameAndId(playerProfile.id(), playerProfile.name()));
+        savedPosition.position().ifPresent(pos -> {
+            var rotation = savedPosition.rotation().orElse(Vec2.ZERO);
+            player.snapTo(pos, rotation.x, rotation.y);
+        });
 
         return player;
     }
